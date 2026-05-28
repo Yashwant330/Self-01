@@ -120,7 +120,33 @@ app.patch("/api/notes/:id",async(req,res)=>{
 })
 
 
+/**
+ * @Route /api/post/delete
+ * @description Used to delete api
+ * @access Public
+ */
 
+app.delete("/api/notes/:id", async (req, res) => {
+    const {id} = req.params
+
+    const note =await NoteModel.findById(id)
+
+    if(!note)
+    {
+        return res.status(404).json({
+            Error:"Note not found"
+        })
+    }
+
+    await NoteModel.findByIdAndDelete(id)
+
+    return res.status(200).json({
+        Message:"Note deleted successfully",
+        note
+    })
+
+
+})
 
 
 export default app;

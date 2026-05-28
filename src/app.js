@@ -1,5 +1,5 @@
 import express from "express"
-import NoteModel from "./models/notes.nodel";
+import NoteModel from "./models/notes.nodel.js";
 
 const app =express();
 app.use(express.json())
@@ -54,7 +54,71 @@ app.post('/api/post/notes',async(req,res)=>{
         newNote,
     })
 
+
+
+
 })
+
+
+/**
+ * @Route /api/post/notes
+ * @Description Used to fetch notes
+ * @access Public
+ */
+
+
+ app.get('/api/notes',async (req,res)=>{
+    const notes = await NoteModel.find()
+
+    return res.status(200).json({
+        Message:"Note",notes
+    })
+})
+
+
+/**
+ * @Route /api/post/:id
+ * @Description Used to update data
+ * @access Public
+ */
+
+app.patch("/api/notes/:id",async(req,res)=>{
+
+    const{id}=req.params;
+    const{description}=req.body;
+
+    if(!description)
+    {
+        return res.status(400).json({
+            Error:"Description is required"
+        })
+    }
+
+    if(description.trim().length<4)
+    {
+        return res.status(400).json({
+            Error:"Length must be atleast 4 characters"
+        })
+    }
+
+    const note =await NoteModel.findById(id);
+
+    if(!note)
+    {
+        return res.status(404).json({
+            Error:"note not found"
+        })
+    }
+
+    note.description=description;
+    await note.save()
+
+   return res.status(200).json({
+    Message:"Note updated successfully",note
+   })
+
+})
+
 
 
 
